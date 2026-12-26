@@ -6,6 +6,22 @@
   <title>ZyLogix Admin | Gestión de Catálogo</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#070b09" />
+  <meta name="color-scheme" content="dark light" />
+
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem('zylogix_theme_v1');
+        var mode = (m === 'light' || m === 'dark' || m === 'system') ? m : 'system';
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var effective = mode === 'system' ? (dark ? 'dark' : 'light') : mode;
+        document.documentElement.setAttribute('data-theme', effective);
+        document.documentElement.setAttribute('data-theme-mode', mode);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', effective === 'light' ? '#f4f8f5' : '#070b09');
+      } catch (e) {}
+    })();
+  </script>
 
   <link rel="icon" type="image/png" href="assets/images/logo.PNG" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,6 +32,7 @@
   <link rel="stylesheet" href="assets/styles/admin.css" />
 
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+  <script defer src="assets/js/theme.js"></script>
   <script defer src="assets/js/products.js"></script>
   <script defer src="assets/js/supabase-config.js"></script>
   <script defer src="assets/js/admin.js"></script>
@@ -37,6 +54,60 @@
       </div>
 
       <div class="header__actions">
+        <div class="theme-switcher hide-mobile" role="group" aria-label="Modo de color">
+          <button type="button" class="theme-switcher__btn" data-theme-mode-btn="system" title="Seguir tema del teléfono o navegador">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <span>Auto</span>
+          </button>
+          <button type="button" class="theme-switcher__btn" data-theme-mode-btn="light" title="Modo claro">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <span class="sr-only">Claro</span>
+          </button>
+          <button type="button" class="theme-switcher__btn" data-theme-mode-btn="dark" title="Modo oscuro">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span class="sr-only">Oscuro</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="theme-toggle-btn show-mobile-only"
+          data-theme-toggle
+          aria-label="Cambiar tema de color"
+        >
+          <svg data-theme-icon="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg data-theme-icon="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-toggle-btn__dot" data-theme-auto-dot title="Modo automático activo"></span>
+        </button>
+
         <a href="index.html" class="btn btn--ghost btn--sm">
           Ver tienda
         </a>
@@ -258,7 +329,13 @@
               </div>
               <div class="form-group">
                 <label for="productStockLabel">Disponibilidad</label>
-                <input type="text" id="productStockLabel" value="En stock" placeholder="En stock / Últimas unidades" />
+                <input type="text" id="productStockLabel" list="stockSuggestions" value="En stock" placeholder="En stock / Consultar / Últimas unidades" />
+                <datalist id="stockSuggestions">
+                  <option value="En stock"></option>
+                  <option value="Consultar"></option>
+                  <option value="Últimas unidades"></option>
+                  <option value="Bajo pedido"></option>
+                </datalist>
               </div>
             </div>
 

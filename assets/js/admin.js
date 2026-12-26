@@ -103,6 +103,10 @@
     return div.innerHTML;
   }
 
+  function isConsultStock(stockLabel) {
+    return String(stockLabel || '').trim().toLowerCase().includes('consultar');
+  }
+
   function slugify(value) {
     return String(value || 'producto')
       .normalize('NFD')
@@ -349,7 +353,10 @@
 
     dom.adminProductsList.innerHTML = items
       .map(
-        (product) => `
+        (product) => {
+          const stockText = product.stock_label || 'En stock';
+          const consult = isConsultStock(stockText);
+          return `
       <article class="admin-product-row ${product.active ? '' : 'is-paused'}" data-id="${escapeHtml(product.id)}">
         <img
           src="${escapeHtml(product.image_url || 'assets/images/logo.PNG')}"
@@ -363,6 +370,7 @@
             </span>
             ${product.featured ? '<span class="badge badge--green">Hero</span>' : ''}
             ${product.badge ? `<span class="badge badge--white">${escapeHtml(product.badge)}</span>` : ''}
+            <span class="product-card__stock ${consult ? 'product-card__stock--consult' : ''}">${escapeHtml(stockText)}</span>
           </div>
           <h3 class="admin-product-row__title">${escapeHtml(product.name)}</h3>
           <div class="admin-product-row__meta">
@@ -386,7 +394,8 @@
           </button>
         </div>
       </article>
-    `
+    `;
+        }
       )
       .join('');
   }

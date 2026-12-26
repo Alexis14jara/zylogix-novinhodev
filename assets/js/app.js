@@ -91,6 +91,10 @@
     return div.innerHTML;
   }
 
+  function isConsultStock(stockLabel) {
+    return String(stockLabel || '').trim().toLowerCase().includes('consultar');
+  }
+
   function mapSupabaseRow(row) {
     return {
       id: String(row.id),
@@ -260,16 +264,18 @@
 
     const qty = Math.max(1, Number(quantity) || 1);
     const total = product.price * qty;
+    const consult = isConsultStock(product.stockLabel);
 
     const lines = [
-      `Hola *${CONFIG.brandName}*! Quiero realizar una compra directa desde el catálogo:`,
+      `Hola *${CONFIG.brandName}*! Quiero realizar una ${consult ? 'consulta / compra bajo pedido' : 'compra directa'} desde el catálogo:`,
       '',
       `*Producto:* ${product.name}`,
       `*Código:* ${product.sku}`,
       `*Categoría:* ${product.category}`,
+      ...(consult ? [`*Disponibilidad:* ${product.stockLabel} (bajo pedido)`] : []),
       `*Cantidad:* ${qty}`,
       `*Precio unitario:* ${formatPrice(product.price)}`,
-      `*Total a pagar:* ${formatPrice(total)}`,
+      `*Total ${consult ? 'estimado' : 'a pagar'}:* ${formatPrice(total)}`,
       '',
       '¿Me confirman disponibilidad y formas de entrega/pago?'
     ];
@@ -293,7 +299,8 @@
         const subtotal = product.price * entry.quantity;
         totalUnits += entry.quantity;
         grandTotal += subtotal;
-        return `${idx + 1}. *${product.name}* (${product.sku})\n   Cantidad: ${entry.quantity} × ${formatPrice(product.price)} = *${formatPrice(subtotal)}*`;
+        const stockNote = isConsultStock(product.stockLabel) ? ` — _${product.stockLabel} (bajo pedido)_` : '';
+        return `${idx + 1}. *${product.name}* (${product.sku})${stockNote}\n   Cantidad: ${entry.quantity} × ${formatPrice(product.price)} = *${formatPrice(subtotal)}*`;
       })
       .filter(Boolean);
 
@@ -441,7 +448,9 @@
 
     dom.productsGrid.innerHTML = items
       .map(
-        (product) => `
+        (product) => {
+          const consult = isConsultStock(product.stockLabel);
+          return `
         <article class="product-card" data-product-id="${escapeHtml(product.id)}">
           <div class="product-card__media" data-action="open-modal" data-id="${escapeHtml(product.id)}" role="button" tabindex="0" aria-label="Ver detalles de ${escapeHtml(product.name)}">
             <img
@@ -460,7 +469,7 @@
           <div class="product-card__body">
             <div class="product-card__meta">
               <span class="product-card__category">${escapeHtml(product.category)}</span>
-              <span class="product-card__stock">${escapeHtml(product.stockLabel)}</span>
+              <span class="product-card__stock ${consult ? 'product-card__stock--consult' : ''}">${escapeHtml(product.stockLabel)}</span>
             </div>
 
             <h3 class="product-card__title">${escapeHtml(product.name)}</h3>
@@ -487,7 +496,7 @@
                   data-id="${escapeHtml(product.id)}"
                 >
                   <span class="icon-wa" aria-hidden="true"></span>
-                  Comprar por WhatsApp
+                  ${consult ? 'Consultar por WhatsApp' : 'Comprar por WhatsApp'}
                 </button>
                 <button
                   type="button"
@@ -507,7 +516,8 @@
             </div>
           </div>
         </article>
-      `
+      `;
+        }
       )
       .join('');
   }
@@ -521,6 +531,7 @@
 
     state.modalProductId = productId;
     state.modalQty = 1;
+    const consult = isConsultStock(product.stockLabel);
 
     dom.modalBody.innerHTML = `
       <div class="modal-product">
@@ -529,12 +540,16 @@
         <div class="modal-product__info">
           <div class="product-card__meta">
             <span class="badge badge--green">${escapeHtml(product.category)}</span>
-            <span class="product-card__stock">${escapeHtml(product.stockLabel)} • ${escapeHtml(product.sku)}</span>
+            <div class="modal-product__stock-sku">
+              <span class="product-card__stock ${consult ? 'product-card__stock--consult' : ''}">${escapeHtml(product.stockLabel)}</span>
+              <span class="product-card__sku">${escapeHtml(product.sku)}</span>
+            </div>
           </div>
 
           <h2 class="modal-product__title" id="modalTitle">${escapeHtml(product.name)}</h2>
           <p class="modal-product__price">${formatPrice(product.price)}</p>
           <p class="product-card__desc">${escapeHtml(product.shortDesc)}</p>
+          ${consult ? '<p class="modal-product__consult-note">Producto disponible bajo pedido o consulta previa de stock.</p>' : ''}
 
           <ul class="modal-product__specs">
             ${(product.specs || []).map((spec) => `<li>${escapeHtml(spec)}</li>`).join('')}
@@ -552,7 +567,7 @@
           <div class="modal-product__actions">
             <button type="button" class="btn btn--primary btn--lg btn--full" id="modalBuyNowBtn">
               <span class="icon-wa" aria-hidden="true"></span>
-              Comprar ahora por WhatsApp
+              ${consult ? 'Consultar y pedir por WhatsApp' : 'Comprar ahora por WhatsApp'}
             </button>
             <button type="button" class="btn btn--outline btn--full" id="modalAddCartBtn">
               Agregar al carrito de pedido
