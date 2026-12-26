@@ -1,0 +1,39 @@
+# Sistema operativo (Windows / macOS)
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Variables de entorno y claves privadas (nunca subir secrets reales)
+.env
+.env.*
+*.local
+*.pem
+*.key
+
+# Supabase CLI temporal (mantiene supabase/schema.sql en el repo)
+supabase/.branches/
+supabase/.temp/
+
+# Dependencias y logs por si se usan herramientas locales
+node_modules/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Carpetas temporales
+tmp/
+temp/
