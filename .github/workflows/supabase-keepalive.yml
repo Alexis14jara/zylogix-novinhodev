@@ -22,8 +22,7 @@ jobs:
 
           status=$(curl -sS -o /dev/null -w "%{http_code}" \
             "${SUPABASE_URL%/}/rest/v1/products?select=id&limit=1" \
-            -H "apikey: ${SUPABASE_ANON_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+            -H "apikey: ${SUPABASE_ANON_KEY}")
 
           echo "HTTP status: $status"
           if [ "$status" -ne 200 ]; then
