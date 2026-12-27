@@ -180,6 +180,93 @@
   }
 
   /* =========================================================
+     Analytics Tracking (Visitas y Clics en Productos)
+     ========================================================= */
+  function isValidUuid(value) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      String(value || '')
+    );
+  }
+
+  function detectDeviceType() {
+    const w = window.innerWidth || 1200;
+    if (w <= 768) return 'mobile';
+    if (w <= 1024) return 'tablet';
+    return 'desktop';
+  }
+
+  function getTodayLocalKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function trackVisit() {
+    const client =
+      typeof window.getZyLogixSupabaseClient === 'function'
+        ? window.getZyLogixSupabaseClient()
+        : null;
+    if (!client) return;
+
+    const visitKey = 'zylogix_visit_day_v1';
+    const todayKey = getTodayLocalKey();
+    let sessionToken = '';
+
+    try {
+      if (sessionStorage.getItem(visitKey) === todayKey) {
+        return;
+      }
+      sessionToken = `${todayKey}-${Math.random().toString(36).slice(2, 10)}`;
+      sessionStorage.setItem(visitKey, todayKey);
+    } catch {
+      sessionToken = `${todayKey}-anon`;
+    }
+
+    client
+      .from('site_visits')
+      .insert({
+        session_key: sessionToken.slice(0, 100),
+        page_path: String(window.location.pathname || '/').slice(0, 200),
+        referrer: String(document.referrer || '').slice(0, 500),
+        device_type: detectDeviceType()
+      })
+      .then(({ error }) => {
+        if (error) {
+          console.debug('Visit tracking skipped:', error.message);
+        }
+      });
+  }
+
+  function trackProductClick(product, clickType = 'view') {
+    if (!product) return;
+    const client =
+      typeof window.getZyLogixSupabaseClient === 'function'
+        ? window.getZyLogixSupabaseClient()
+        : null;
+    if (!client) return;
+
+    const safeType = ['view', 'whatsapp', 'cart', 'featured'].includes(clickType)
+      ? clickType
+      : 'view';
+
+    client
+      .from('product_clicks')
+      .insert({
+        product_id: isValidUuid(product.id) ? product.id : null,
+        product_name: String(product.name || 'Producto').slice(0, 200),
+        product_sku: String(product.sku || '').slice(0, 80),
+        click_type: safeType
+      })
+      .then(({ error }) => {
+        if (error) {
+          console.debug('Click tracking skipped:', error.message);
+        }
+      });
+  }
+
+  /* =========================================================
      Supabase Data Loader
      ========================================================= */
   function renderSkeletons() {
@@ -261,6 +348,8 @@
   function buySingleViaWhatsApp(productId, quantity = 1) {
     const product = findProduct(productId);
     if (!product) return;
+
+    trackProductClick(product, 'whatsapp');
 
     const qty = Math.max(1, Number(quantity) || 1);
     const total = product.price * qty;
@@ -346,9 +435,9 @@
     dom.heroFeaturedCat.textContent = featured.category;
     dom.heroFeaturedPrice.textContent = formatPrice(featured.price);
 
-    dom.heroFeaturedBtn.onclick = () => openProductModal(featured.id);
+    dom.heroFeaturedBtn.onclick = () => openProductModal(featured.id, 'featured');
     dom.heroFeaturedImg.style.cursor = 'pointer';
-    dom.heroFeaturedImg.onclick = () => openProductModal(featured.id);
+    dom.heroFeaturedImg.onclick = () => openProductModal(featured.id, 'featured');
   }
 
   /* =========================================================
@@ -525,9 +614,11 @@
   /* =========================================================
      Product Quick-View Modal
      ========================================================= */
-  function openProductModal(productId) {
+  function openProductModal(productId, clickType = 'view') {
     const product = findProduct(productId);
     if (!product) return;
+
+    trackProductClick(product, clickType);
 
     state.modalProductId = productId;
     state.modalQty = 1;
@@ -620,6 +711,8 @@
   function addToCart(productId, quantity = 1) {
     const product = findProduct(productId);
     if (!product) return;
+
+    trackProductClick(product, 'cart');
 
     const qty = Math.max(1, Number(quantity) || 1);
     const existing = state.cart.find((item) => item.id === productId);
@@ -882,6 +975,7 @@
     }
     bindEvents();
     loadProducts();
+    trackVisit();
   }
 
   init();

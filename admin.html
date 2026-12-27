@@ -184,64 +184,296 @@
 
     <!-- Dashboard View -->
     <section id="dashboardView" hidden>
-      <div class="admin-top-row">
-        <div>
-          <span class="section-kicker">Panel de Gestión</span>
-          <h1 class="admin-title">Productos del Catálogo</h1>
-        </div>
-        <button type="button" class="btn btn--primary btn--lg" id="newProductBtn">
-          + Nuevo producto
+      <!-- Admin Navigation Tabs -->
+      <div class="admin-tabs" role="tablist" aria-label="Secciones del panel">
+        <button type="button" class="admin-tab is-active" data-admin-tab="catalog" role="tab" aria-selected="true">
+          Catálogo
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="inventory" role="tab" aria-selected="false">
+          Inventario físico
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="analytics" role="tab" aria-selected="false">
+          Visitas y clics
         </button>
       </div>
 
-      <!-- KPIs -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-card__label">Total productos</span>
-          <strong class="kpi-card__value" id="kpiTotal">0</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-card__label">Activos en tienda</span>
-          <strong class="kpi-card__value kpi-card__value--green" id="kpiActive">0</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-card__label">Pausados</span>
-          <strong class="kpi-card__value" id="kpiPaused">0</strong>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-card__label">Destacados</span>
-          <strong class="kpi-card__value" id="kpiFeatured">0</strong>
-        </div>
-      </div>
-
-      <!-- Toolbar -->
-      <div class="catalog-toolbar">
-        <div class="category-pills" id="adminStatusFilters">
-          <button type="button" class="category-pill is-active" data-status="all">Todos</button>
-          <button type="button" class="category-pill" data-status="active">Activos</button>
-          <button type="button" class="category-pill" data-status="paused">Pausados</button>
-        </div>
-
-        <div class="toolbar-controls">
-          <div class="search-box">
-            <svg class="search-box__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="search" id="adminSearchInput" class="search-box__input" placeholder="Buscar por nombre, SKU o categoría..." />
+      <!-- TAB 1: CATALOGO -->
+      <div id="catalogTab" data-tab-panel="catalog">
+        <div class="admin-top-row">
+          <div>
+            <span class="section-kicker">Panel de Gestión</span>
+            <h1 class="admin-title">Productos del Catálogo</h1>
           </div>
-          <button type="button" class="btn btn--ghost btn--sm" id="refreshProductsBtn">
-            Actualizar
+          <button type="button" class="btn btn--primary btn--lg" id="newProductBtn">
+            + Nuevo producto
           </button>
         </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-card__label">Total productos</span>
+            <strong class="kpi-card__value" id="kpiTotal">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Activos en tienda</span>
+            <strong class="kpi-card__value kpi-card__value--green" id="kpiActive">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Pausados</span>
+            <strong class="kpi-card__value" id="kpiPaused">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Destacados</span>
+            <strong class="kpi-card__value" id="kpiFeatured">0</strong>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="catalog-toolbar">
+          <div class="category-pills" id="adminStatusFilters">
+            <button type="button" class="category-pill is-active" data-status="all">Todos</button>
+            <button type="button" class="category-pill" data-status="active">Activos</button>
+            <button type="button" class="category-pill" data-status="paused">Pausados</button>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="search-box">
+              <svg class="search-box__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="adminSearchInput" class="search-box__input" placeholder="Buscar por nombre, SKU o categoría..." />
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" id="refreshProductsBtn">
+              Actualizar
+            </button>
+          </div>
+        </div>
+
+        <!-- Products List -->
+        <div class="admin-products-list" id="adminProductsList"></div>
+
+        <div class="empty-state" id="adminEmptyState" hidden>
+          <h3>No hay productos para mostrar</h3>
+          <p>Creá tu primer producto o limpiá el filtro de búsqueda.</p>
+        </div>
       </div>
 
-      <!-- Products List -->
-      <div class="admin-products-list" id="adminProductsList"></div>
+      <!-- TAB 2: INVENTARIO PRIVADO -->
+      <div id="inventoryTab" data-tab-panel="inventory" hidden>
+        <div class="admin-top-row">
+          <div>
+            <span class="section-kicker">Uso Exclusivo Admin • Independiente de la Tienda</span>
+            <h1 class="admin-title">Inventario Físico</h1>
+          </div>
+          <div class="admin-top-actions">
+            <button type="button" class="btn btn--outline" id="openQuickMovementBtn">
+              Registrar movimiento
+            </button>
+            <button type="button" class="btn btn--primary btn--lg" id="newInventoryItemBtn">
+              + Nuevo ítem
+            </button>
+          </div>
+        </div>
 
-      <div class="empty-state" id="adminEmptyState" hidden>
-        <h3>No hay productos para mostrar</h3>
-        <p>Creá tu primer producto o limpiá el filtro de búsqueda.</p>
+        <div class="admin-alert admin-alert--error" id="inventorySetupNotice" hidden>
+          Para activar el inventario privado, ejecutá el archivo <code>supabase/inventory_and_analytics.sql</code> en el SQL Editor de Supabase y luego tocá Actualizar.
+        </div>
+
+        <!-- Inventory KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-card__label">Ítems en inventario</span>
+            <strong class="kpi-card__value" id="invKpiItems">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Unidades físicas</span>
+            <strong class="kpi-card__value kpi-card__value--green" id="invKpiUnits">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Stock bajo / agotado</span>
+            <strong class="kpi-card__value kpi-card__value--yellow" id="invKpiLow">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Valor en stock (costo)</span>
+            <strong class="kpi-card__value" id="invKpiValue">Gs. 0</strong>
+          </div>
+        </div>
+
+        <!-- Inventory Toolbar -->
+        <div class="catalog-toolbar">
+          <div class="category-pills" id="inventoryStockFilters">
+            <button type="button" class="category-pill is-active" data-inv-filter="all">Todos</button>
+            <button type="button" class="category-pill" data-inv-filter="in_stock">Con stock</button>
+            <button type="button" class="category-pill" data-inv-filter="low">Stock bajo</button>
+            <button type="button" class="category-pill" data-inv-filter="empty">Agotados</button>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="search-box">
+              <svg class="search-box__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="inventorySearchInput" class="search-box__input" placeholder="Buscar ítem, SKU, categoría o ubicación..." />
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" id="refreshInventoryBtn">
+              Actualizar
+            </button>
+          </div>
+        </div>
+
+        <!-- Inventory Items List -->
+        <div class="admin-products-list" id="inventoryItemsList"></div>
+
+        <div class="empty-state" id="inventoryEmptyState" hidden>
+          <h3>No hay ítems en inventario</h3>
+          <p>Agregá tu primer producto físico para registrar stock, compras o salidas.</p>
+        </div>
+
+        <!-- Recent Movements History -->
+        <section class="admin-subsection">
+          <div class="admin-subsection__head">
+            <div>
+              <span class="section-kicker">Historial de Movimientos</span>
+              <h2 class="admin-subtitle">Compras, daños y uso interno ZyLogix</h2>
+            </div>
+            <div class="category-pills" id="movementTypeFilters">
+              <button type="button" class="category-pill is-active" data-mov-filter="all">Todos</button>
+              <button type="button" class="category-pill" data-mov-filter="purchase">Compras</button>
+              <button type="button" class="category-pill" data-mov-filter="damaged">Dañados</button>
+              <button type="button" class="category-pill" data-mov-filter="internal_use">Uso ZyLogix</button>
+              <button type="button" class="category-pill" data-mov-filter="sale">Salidas venta</button>
+            </div>
+          </div>
+
+          <div class="movements-list" id="inventoryMovementsList"></div>
+
+          <div class="empty-state" id="movementsEmptyState" hidden>
+            <h3>Sin movimientos registrados</h3>
+            <p>Las compras, salidas por daño y uso interno aparecerán aquí.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: ANALITICA DE VISITAS Y CLICS -->
+      <div id="analyticsTab" data-tab-panel="analytics" hidden>
+        <div class="admin-top-row">
+          <div>
+            <span class="section-kicker">Métricas de Tienda</span>
+            <h1 class="admin-title">Visitas y Clics en Productos</h1>
+          </div>
+          <div class="admin-top-actions">
+            <button type="button" class="btn btn--danger-ghost btn--sm" id="resetClicksBtn">
+              Reiniciar clics
+            </button>
+            <button type="button" class="btn btn--ghost btn--sm" id="resetAllAnalyticsBtn">
+              Reiniciar visitas y clics
+            </button>
+            <button type="button" class="btn btn--outline btn--sm" id="refreshAnalyticsBtn">
+              Actualizar
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-alert admin-alert--error" id="analyticsSetupNotice" hidden>
+          Para activar el dashboard de visitas y clics, ejecutá el archivo <code>supabase/inventory_and_analytics.sql</code> en el SQL Editor de Supabase y luego tocá Actualizar.
+        </div>
+
+        <!-- Date Range Filter Bar -->
+        <div class="catalog-toolbar analytics-toolbar">
+          <div class="category-pills" id="analyticsPresets">
+            <button type="button" class="category-pill" data-range="today">Hoy</button>
+            <button type="button" class="category-pill" data-range="7d">7 días</button>
+            <button type="button" class="category-pill is-active" data-range="30d">30 días</button>
+            <button type="button" class="category-pill" data-range="month">Este mes</button>
+            <button type="button" class="category-pill" data-range="all">Todo</button>
+          </div>
+
+          <div class="analytics-date-controls">
+            <div class="analytics-date-field">
+              <label for="analyticsDateFrom">Desde</label>
+              <input type="date" id="analyticsDateFrom" />
+            </div>
+            <div class="analytics-date-field">
+              <label for="analyticsDateTo">Hasta</label>
+              <input type="date" id="analyticsDateTo" />
+            </div>
+            <button type="button" class="btn btn--primary btn--sm" id="applyAnalyticsFilterBtn">
+              Filtrar
+            </button>
+          </div>
+        </div>
+
+        <!-- Visits KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-card__label">Visitas hoy</span>
+            <strong class="kpi-card__value kpi-card__value--green" id="anKpiToday">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Visitas semana (7 días)</span>
+            <strong class="kpi-card__value" id="anKpiWeek">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Visitas mes (30 días)</span>
+            <strong class="kpi-card__value" id="anKpiMonth">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label">Promedio diario (rango)</span>
+            <strong class="kpi-card__value kpi-card__value--green" id="anKpiDailyAvg">0</strong>
+          </div>
+        </div>
+
+        <!-- Secondary Breakdown -->
+        <div class="analytics-meta-strip">
+          <div class="analytics-meta-pill">
+            <span>Visitas en rango:</span>
+            <strong id="anRangeVisits">0</strong>
+          </div>
+          <div class="analytics-meta-pill">
+            <span>Clics en productos:</span>
+            <strong id="anRangeClicks">0</strong>
+          </div>
+          <div class="analytics-meta-pill">
+            <span>Dispositivos:</span>
+            <strong id="anDevicesSummary">Móvil 0 • PC 0 • Tablet 0</strong>
+          </div>
+        </div>
+
+        <!-- Daily Visits Chart -->
+        <section class="admin-card analytics-chart-card">
+          <div class="analytics-chart-head">
+            <div>
+              <h2 class="admin-subtitle">Actividad diaria</h2>
+              <p class="admin-muted">Visitas y clics en productos por día (máximo últimos 31 días del filtro).</p>
+            </div>
+            <div class="analytics-legend">
+              <span class="legend-item"><i class="legend-dot legend-dot--visits"></i>Visitas</span>
+              <span class="legend-item"><i class="legend-dot legend-dot--clicks"></i>Clics</span>
+            </div>
+          </div>
+          <div class="analytics-chart" id="analyticsChart"></div>
+        </section>
+
+        <!-- Top Clicked Products -->
+        <section class="admin-subsection">
+          <div class="admin-subsection__head">
+            <div>
+              <span class="section-kicker">Ranking por Fechas</span>
+              <h2 class="admin-subtitle">Productos con más clics</h2>
+            </div>
+            <span class="admin-muted" id="topProductsSubtitle">Filtrado por el rango seleccionado</span>
+          </div>
+
+          <div class="top-products-list" id="topClickedProductsList"></div>
+
+          <div class="empty-state" id="analyticsEmptyState" hidden>
+            <h3>Aún no hay clics registrados en este período</h3>
+            <p>Cuando los visitantes abran detalles, agreguen al carrito o toquen comprar por WhatsApp aparecerán aquí.</p>
+          </div>
+        </section>
       </div>
     </section>
   </main>
@@ -368,6 +600,128 @@
           <button type="submit" class="btn btn--primary btn--lg" id="saveProductBtn">
             Guardar producto
           </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create / Edit Inventory Item Modal -->
+  <div class="modal-backdrop" id="inventoryItemModalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="invItemModalTitle">
+      <button type="button" class="modal__close" id="closeInvItemBtn" aria-label="Cerrar modal de inventario">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <h2 class="editor-title" id="invItemModalTitle">Nuevo ítem de inventario</h2>
+
+      <form class="editor-form" id="inventoryItemForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="invItemName">Nombre del producto / insumo *</label>
+            <input type="text" id="invItemName" required placeholder="Ej: Haylou RS4 Plus Negro" />
+          </div>
+          <div class="form-group">
+            <label for="invItemSku">SKU / Código interno</label>
+            <input type="text" id="invItemSku" placeholder="Ej: INV-001" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="invItemCategory">Categoría</label>
+            <input type="text" id="invItemCategory" list="categorySuggestions" placeholder="Ej: Smartwatches, Insumos..." />
+          </div>
+          <div class="form-group">
+            <label for="invItemLocation">Ubicación física</label>
+            <input type="text" id="invItemLocation" placeholder="Ej: Depósito A, Oficina, Vitrina" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" id="invInitialStockGroup">
+            <label for="invItemInitialStock">Stock inicial físico</label>
+            <input type="number" id="invItemInitialStock" min="0" step="1" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="invItemMinStock">Stock mínimo (alerta)</label>
+            <input type="number" id="invItemMinStock" min="0" step="1" value="2" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="invItemCost">Costo unitario de compra (Gs.)</label>
+          <input type="number" id="invItemCost" min="0" step="500" value="0" placeholder="0" />
+        </div>
+
+        <div class="form-group">
+          <label for="invItemNotes">Notas internas</label>
+          <textarea id="invItemNotes" rows="2" placeholder="Proveedor, detalles de almacenamiento, observaciones..."></textarea>
+        </div>
+
+        <div class="admin-alert admin-alert--error" id="invItemError" hidden></div>
+
+        <div class="editor-footer">
+          <button type="button" class="btn btn--ghost" id="cancelInvItemBtn">Cancelar</button>
+          <button type="submit" class="btn btn--primary btn--lg" id="saveInvItemBtn">Guardar ítem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Record Inventory Movement Modal -->
+  <div class="modal-backdrop" id="movementModalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="movementModalTitle">
+      <button type="button" class="modal__close" id="closeMovementBtn" aria-label="Cerrar registro de movimiento">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <h2 class="editor-title" id="movementModalTitle">Registrar movimiento de stock</h2>
+
+      <form class="editor-form" id="movementForm">
+        <div class="form-group">
+          <label for="movItemSelect">Ítem de inventario *</label>
+          <select id="movItemSelect" required></select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="movType">Tipo de movimiento *</label>
+            <select id="movType" required>
+              <option value="purchase">Compra / Ingreso (+)</option>
+              <option value="damaged">Salida: Producto dañado (-)</option>
+              <option value="internal_use">Salida: Uso dentro de ZyLogix (-)</option>
+              <option value="sale">Salida: Entrega / Venta física (-)</option>
+              <option value="adjustment_in">Ajuste manual positivo (+)</option>
+              <option value="adjustment_out">Ajuste manual negativo (-)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="movQuantity">Cantidad *</label>
+            <input type="number" id="movQuantity" min="1" step="1" value="1" required />
+          </div>
+        </div>
+
+        <div class="form-group" id="movUnitCostGroup">
+          <label for="movUnitCost">Costo unitario de compra (Gs., opcional)</label>
+          <input type="number" id="movUnitCost" min="0" step="500" placeholder="Dejá vacío para mantener el costo actual" />
+        </div>
+
+        <div class="form-group">
+          <label for="movReason">Motivo / Detalle</label>
+          <textarea id="movReason" rows="2" placeholder="Ej: Compra a proveedor, pantalla golpeada, equipo usado para demos..."></textarea>
+        </div>
+
+        <div class="admin-alert admin-alert--error" id="movementError" hidden></div>
+
+        <div class="editor-footer">
+          <button type="button" class="btn btn--ghost" id="cancelMovementBtn">Cancelar</button>
+          <button type="submit" class="btn btn--primary btn--lg" id="saveMovementBtn">Confirmar movimiento</button>
         </div>
       </form>
     </div>
