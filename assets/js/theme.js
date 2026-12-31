@@ -42,6 +42,16 @@
     }
   }
 
+  function updateLogo(effectiveTheme) {
+    const logo = document.querySelector('.brand__logo');
+
+    if (logo) {
+      logo.src = effectiveTheme === 'light'
+        ? 'assets/images/logo-black.png'
+        : 'assets/images/logo.PNG';
+    }
+  }
+
   function updateControls(mode, effectiveTheme) {
     document.querySelectorAll('[data-theme-mode-btn]').forEach((btn) => {
       const btnMode = btn.getAttribute('data-theme-mode-btn');
@@ -89,6 +99,7 @@
     root.setAttribute('data-theme', effective);
     root.setAttribute('data-theme-mode', safeMode);
     updateThemeColorMeta(effective);
+    updateLogo(effective);
     updateControls(safeMode, effective);
   }
 
@@ -110,6 +121,7 @@
     });
 
     updateControls(readStoredMode(), resolveTheme(readStoredMode()));
+    updateLogo(resolveTheme(readStoredMode()));
   }
 
   if (mediaQuery) {
